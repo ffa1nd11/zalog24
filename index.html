@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="en" data-language="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b20">
+  <meta name="description" content="ZALOG24 US — Secured financing estimator for vehicles and real estate">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <title>ZALOG24 — Secured Financing Estimator (US)</title>
+  <style>
+    :root {
+      --bg: #080b1b;
+      --panel: #131836;
+      --txt: #f7f7ff;
+      --muted: #aab2d4;
+      --line: #343064;
+      --accent: #8050ff;
+      --accent-2: #633cff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      background: radial-gradient(ellipse at 78% 10%, #34217a66, transparent 36%), radial-gradient(ellipse at 12% 45%, #141c4a70, transparent 40%), var(--bg);
+      color: var(--txt);
+      font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; font-size: 16px; }
+    button { cursor: pointer; }
+    .wrap { width: min(1240px, calc(100% - 32px)); margin: 0 auto; }
+
+    header.bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(8, 11, 27, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 70px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .logo { font-weight: 900; letter-spacing: 0.1em; font-size: 1.1rem; white-space: nowrap; }
+    .logo span { color: var(--accent); }
+    .links { display: flex; gap: 16px; color: #d5daf2; font-size: 0.9rem; align-items: center; }
+    .links a:hover { color: #b79eff; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .menu-btn { display: none; }
+
+    .btn {
+      border: 1px solid #9d7dff77;
+      border-radius: 11px;
+      padding: 11px 16px;
+      color: #fff;
+      font-weight: 700;
+      background: linear-gradient(115deg, var(--accent-2), var(--accent));
+      transition: transform 0.15s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
+    .btn.ghost {
+      background: #141938;
+      color: var(--txt);
+      border: 1px solid var(--line);
+    }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .hero {
+      padding: 44px 0 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      gap: 28px;
+      align-items: center;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #c5b6ff;
+      border: 1px solid #7f5cff66;
+      background: #8050ff14;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 4.1rem);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin: 18px 0 14px;
+    }
+    .grad {
+      background: linear-gradient(90deg, #b8a4ff, #7e57ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lead { color: var(--muted); font-size: 1.05rem; max-width: 580px; margin: 0 0 22px; }
+    .lead strong { color: #fff; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 540px; }
+    .stats > div {
+      background: #121734;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stats b { display: block; font-size: 1.25rem; color: #b7a2ff; }
+    .stats small { color: var(--muted); font-size: 0.8rem; }
+
+    .card-box {
+      background: linear-gradient(145deg, #171c42, #0d1229);
+      border: 1px solid #5944a888;
+      border-radius: 20px;
+      padding: 22px;
+      min-width: 0;
+    }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.84rem; color: #cfd4ef; font-weight: 600; }
+    .field input:not([type="range"]), .field select, .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid #393b6e;
+      background: #0b0f26;
+      color: #fff;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
+    .field input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .summary-box {
+      margin-top: 16px;
+      background: #0a0e24;
+      border: 1px solid #6b4eff55;
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .summary-amount { font-size: clamp(1.9rem, 4vw, 2.7rem); font-weight: 900; color: #c4b5ff; margin: 6px 0 12px; overflow-wrap: anywhere; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-top: 1px solid #ffffff12;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .summary-row strong { color: #fff; text-align: right; }
+
+    section { padding: 44px 0; }
+    .head { margin-bottom: 22px; max-width: 720px; }
+    .head h2 { font-size: clamp(1.7rem, 3.5vw, 2.5rem); margin: 10px 0 8px; }
+    .head p { color: var(--muted); margin: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .item-card {
+      background: #121734;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 0;
+    }
+    .item-card h3 { margin: 8px 0 6px; font-size: 1.12rem; }
+    .item-card p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    .contact-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 18px; }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; display: block; }
+    footer { border-top: 1px solid var(--line); padding: 22px 0; color: var(--muted); font-size: 0.86rem; }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 6, 20, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      position: relative;
+      width: min(100%, 460px);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: linear-gradient(145deg, #171d45, #0a0f26);
+      border: 1px solid #7858ff77;
+      border-radius: 20px;
+      padding: 24px;
+    }
+    .close-x {
+      position: absolute;
+      right: 14px;
+      top: 10px;
+      background: none;
+      border: 0;
+      color: #fff;
+      font-size: 26px;
+    }
+    .tabs { display: flex; gap: 8px; margin: 14px 0; }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #0d122b;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .tab-btn.active { border-color: var(--accent); color: #fff; background: #8050ff22; }
+    .err-msg { color: #ff9cb3; font-size: 0.88rem; min-height: 1.2em; margin: 6px 0; }
+    .saved-item {
+      border: 1px solid var(--line);
+      background: #0b1028;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      z-index: 80;
+      background: #1a214f;
+      border: 1px solid #8050ff;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      max-width: calc(100% - 24px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 900px) {
+      .hero, .contact-grid { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .links {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      .links.show { display: flex; }
+      .menu-btn { display: inline-block; }
+    }
+    @media (max-width: 560px) {
+      .grid-3, .grid-4, .calc-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .stats { grid-template-columns: 1fr; max-width: none; }
+      .btn { padding: 10px 12px; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <nav class="wrap">
+      <a class="logo" href="#top">ZALOG<span>24</span> $</a>
+      <div class="links" id="navLinks">
+        <a href="#programs" onclick="closeMenu()">Programs</a>
+        <a href="#process" onclick="closeMenu()">How it works</a>
+        <a href="#contact" onclick="closeMenu()">Request callback</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn ghost" id="accountBtn" type="button" onclick="openAuth('login')">Sign in / Sign up</button>
+        <button class="btn ghost menu-btn" type="button" onclick="toggleMenu()">Menu</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="wrap hero">
+      <div>
+        <span class="tag">● US Financing Estimator · USD ($)</span>
+        <h1>Secured funding for<br>vehicles &amp; property<br><span class="grad">in 24 hours</span></h1>
+        <p class="lead">Estimate potential funding up to <strong>$100,000</strong> in USD. Get a fast preliminary calculation and save scenarios to your account.</p>
+        <div class="actions">
+          <button class="btn" type="button" onclick="scrollToEl('estimator')">Calculate in USD ↗</button>
+          <button class="btn ghost" type="button" onclick="scrollToEl('contact')">Request a call</button>
+        </div>
+        <div class="stats">
+          <div><b>5–10 min</b><small>preliminary review</small></div>
+          <div><b>Up to 80%</b><small>estimated LTV</small></div>
+          <div><b>USD ($)</b><small>US dollar format</small></div>
+        </div>
+      </div>
+
+      <div class="card-box" id="estimator">
+        <div class="calc-grid">
+          <div class="field full">
+            <label for="assetType">Collateral category</label>
+            <select id="assetType" onchange="recalc()">
+              <option value="Passenger Vehicle">Passenger Vehicle</option>
+              <option value="SUV / Truck">SUV / Pickup Truck</option>
+              <option value="Residential Real Estate">Residential Real Estate</option>
+              <option value="Commercial Property">Commercial Property</option>
+              <option value="Equipment / Powersports">Equipment / Powersports</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="assetValue">Estimated asset value (USD, $)</label>
+            <input id="assetValue" type="number" min="500" step="500" value="25000" oninput="recalc()">
+          </div>
+
+          <div class="field full">
+            <label for="ltv">Estimated LTV: <strong id="ltvText">60%</strong></label>
+            <input id="ltv" type="range" min="10" max="80" step="5" value="60" oninput="recalc()">
+          </div>
+
+          <div class="field">
+            <label for="rate">Monthly rate (%)</label>
+            <input id="rate" type="number" min="0" max="25" step="0.1" value="2.2" oninput="recalc()">
+          </div>
+
+          <div class="field">
+            <label for="months">Term (months)</label>
+            <select id="months" onchange="recalc()">
+              <option value="3">3 months</option>
+              <option value="6">6 months</option>
+              <option value="12" selected>12 months</option>
+              <option value="24">24 months</option>
+              <option value="36">36 months</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <span class="tag">PRELIMINARY USD ESTIMATE</span>
+          <div class="summary-amount" id="loanOut">$15,000</div>
+          <div class="summary-row"><span>Asset value</span><strong id="valOut">$25,000</strong></div>
+          <div class="summary-row"><span>Estimated interest</span><strong id="intOut">$3,960</strong></div>
+          <div class="summary-row"><span>Estimated payoff</span><strong id="totOut">$18,960</strong></div>
+          <div class="summary-row"><span>Term</span><strong id="termOut">12 months</strong></div>
+          <div class="actions" style="margin:14px 0 0;">
+            <button class="btn" type="button" style="flex:1;" onclick="saveCurrentCalc()">Save estimate</button>
+            <button class="btn ghost" type="button" style="flex:1;" onclick="useEstimateInContact()">Apply to request ↗</button>
+          </div>
+          <span class="note">Illustrative calculation only — not a lending commitment or final loan offer.</span>
+        </div>
+      </div>
+    </div>
+
+    <section id="programs">
+      <div class="wrap">
+        <div class="head">
+          <span class="tag">✦ COLLATERAL OPTIONS</span>
+          <h2>Common asset categories</h2>
+          <p>Select a category to load a sample value in the estimator.</p>
+        </div>
+        <div class="grid-3">
+          <article class="item-card">
+            <span class="tag">VEHICLES</span>
+            <h3>Cars &amp; Trucks</h3>
+            <p>Sedans, SUVs, crossovers, and pickup trucks with clear title documentation.</p>
+            <div style="margin-top:14px;"><button class="btn ghost" type="button" onclick="presetAsset('SUV / Pickup Truck', 32000)">Load $32,000 example ↗</button></div>
+          </article>
+          <article class="item-card">
+            <span class="tag">RESIDENTIAL</span>
+            <h3>Homes &amp; Condos</h3>
+            <p>Single-family homes, condos, and residential properties subject to valuation.</p>
+            <div style="margin-top:14px;"><button class="btn ghost" type="button" onclick="presetAsset('Residential Real Estate', 180000)">Load $180,000 example ↗</button></div>
+          </article>
+          <article class="item-card">
+            <span class="tag">COMMERCIAL</span>
+            <h3>Commercial &amp; Equipment</h3>
+            <p>Commercial spaces, light equipment, and business assets reviewed case by case.</p>
+            <div style="margin-top:14px;"><button class="btn ghost" type="button" onclick="presetAsset('Commercial Property', 250000)">Load $250,000 example ↗</button></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="wrap">
+        <div class="head">
+          <span class="tag">✦ WORKFLOW</span>
+          <h2>How it works</h2>
+          <p>Simple steps from initial numbers to follow-up.</p>
+        </div>
+        <div class="grid-4">
+          <div class="item-card"><span class="tag">01</span><h3>Calculate</h3><p>Set asset value, LTV, rate, and term in USD.</p></div>
+          <div class="item-card"><span class="tag">02</span><h3>Create account</h3><p>Sign up with email and password to keep your estimates.</p></div>
+          <div class="item-card"><span class="tag">03</span><h3>Submit details</h3><p>Share your US phone number and a brief note.</p></div>
+          <div class="item-card"><span class="tag">04</span><h3>Review terms</h3><p>Confirm final details directly with a specialist.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <div class="head">
+          <span class="tag">✦ CONTACT US</span>
+          <h2>Request a callback</h2>
+          <p>Fill out the form below to log your request.</p>
+        </div>
+        <div class="contact-grid">
+          <div class="item-card">
+            <h3>US Service Desk</h3>
+            <p>Format: US Dollars ($ USD) and US phone numbers (XXX) XXX-XXXX.</p>
+            <p style="margin-top:12px;">• No obligation at initial estimate stage</p>
+            <p>• Drafts auto-saved locally on your device</p>
+            <p>• Do not share passwords or card numbers</p>
+          </div>
+          <form class="card-box" id="contactForm">
+            <div class="calc-grid">
+              <div class="field">
+                <label for="fullName">Full name</label>
+                <input id="fullName" type="text" required maxlength="120" placeholder="Alex Morgan">
+              </div>
+              <div class="field">
+                <label for="usPhone">US phone number</label>
+                <input id="usPhone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(555) 234-5678">
+              </div>
+              <div class="field full">
+                <label for="topic">Topic</label>
+                <select id="topic">
+                  <option value="Vehicle financing">Vehicle financing</option>
+                  <option value="Real estate financing">Real estate financing</option>
+                  <option value="Commercial / equipment">Commercial / equipment</option>
+                  <option value="General consultation">General consultation</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="notes">Notes</label>
+                <textarea id="notes" rows="3" maxlength="2000" placeholder="Share year, make/model or property details..."></textarea>
+              </div>
+              <div class="field full">
+                <button class="btn" type="submit" id="contactSubmit">Submit request ↗</button>
+                <span class="note" id="contactStatusNote">Requests are saved when Cloudflare D1 (DB) is bound.</span>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>ZALOG24 · US Preliminary Estimator</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal" aria-hidden="true" onclick="if(event.target===this)closeAuth()">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="close-x" type="button" onclick="closeAuth()">×</button>
+      <span class="tag">ACCOUNT ACCESS</span>
+      <h2 id="authHeading" style="margin:10px 0 4px;">Sign in</h2>
+      <p style="color:var(--muted);margin:0;font-size:0.9rem;">Use your email and password to access saved estimates.</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabLogin" type="button" onclick="setAuthMode('login')">Sign in</button>
+        <button class="tab-btn" id="tabRegister" type="button" onclick="setAuthMode('register')">Sign up</button>
+      </div>
+
+      <form id="authForm">
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" autocomplete="email" required maxlength="254" placeholder="name@domain.com">
+        </div>
+        <div class="field" style="margin-top:10px;">
+          <label for="authPassword">Password (min 8 chars)</label>
+          <input id="authPassword" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="At least 8 characters">
+        </div>
+        <div class="field" id="confirmWrap" style="margin-top:10px;display:none;">
+          <label for="authConfirm">Confirm password</label>
+          <input id="authConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Repeat password">
+        </div>
+        <p class="err-msg" id="authError" role="alert"></p>
+        <button class="btn" type="submit" id="authSubmit" style="width:100%;margin-top:6px;">Sign in</button>
+        <span class="note">Synced with Cloudflare D1 when bound; falls back to browser storage if D1 is not yet connected.</span>
+      </form>
+    </div>
+  </div>
+
+  <!-- Account Modal -->
+  <div class="modal-backdrop" id="accountModal" aria-hidden="true" onclick="if(event.target===this)closeAccount()">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="close-x" type="button" onclick="closeAccount()">×</button>
+      <span class="tag">SIGNED IN</span>
+      <h2 style="margin:10px 0 4px;">My account</h2>
+      <p id="accountEmailLabel" style="color:var(--muted);margin:0 0 14px;font-size:0.92rem;"></p>
+      <div class="actions" style="margin:0 0 14px;">
+        <button class="btn" type="button" onclick="saveCurrentCalc()">Save current estimate</button>
+        <button class="btn ghost" type="button" onclick="signOut()">Sign out</button>
+      </div>
+      <h3 style="margin:12px 0 6px;font-size:1.05rem;">Saved estimates</h3>
+      <div id="savedList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const LOCAL_USERS_KEY = 'zalog24_us_users_v1';
+    const LOCAL_SESSION_KEY = 'zalog24_us_session_v1';
+    const LOCAL_CALCS_KEY = 'zalog24_us_calcs_v1';
+    const DRAFT_KEY = 'zalog24_us_draft_v1';
+
+    let authMode = 'login';
+    let currentUser = null;
+    let toastTimer = null;
+
+    const fmtUSD = (n) => new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0
+    }).format(Math.max(0, Number(n) || 0));
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    function scrollToEl(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      closeMenu();
+    }
+
+    function toggleMenu() {
+      document.getElementById('navLinks')?.classList.toggle('show');
+    }
+
+    function closeMenu() {
+      document.getElementById('navLinks')?.classList.remove('show');
+    }
+
+    function formatUSPhone(value) {
+      const digits = String(value || '').replace(/\D/g, '').slice(0, 11);
+      const ten = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits.slice(0, 10);
+      if (!ten.length) return '';
+      if (ten.length <= 3) return '(' + ten;
+      if (ten.length <= 6) return '(' + ten.slice(0, 3) + ') ' + ten.slice(3);
+      return '(' + ten.slice(0, 3) + ') ' + ten.slice(3, 6) + '-' + ten.slice(6);
+    }
+
+    function recalc() {
+      const val = Math.max(0, Number(document.getElementById('assetValue').value) || 0);
+      const ltv = Math.min(100, Math.max(0, Number(document.getElementById('ltv').value) || 0));
+      const rate = Math.min(100, Math.max(0, Number(document.getElementById('rate').value) || 0));
+      const months = Math.min(360, Math.max(1, Number(document.getElementById('months').value) || 12));
+
+      const principal = (val * ltv) / 100;
+      const interest = (principal * rate * months) / 100;
+      const total = principal + interest;
+
+      document.getElementById('ltvText').textContent = ltv + '%';
+      document.getElementById('loanOut').textContent = fmtUSD(principal);
+      document.getElementById('valOut').textContent = fmtUSD(val);
+      document.getElementById('intOut').textContent = fmtUSD(interest);
+      document.getElementById('totOut').textContent = fmtUSD(total);
+      document.getElementById('termOut').textContent = months + (months === 1 ? ' month' : ' months');
+      saveDraft();
+    }
+
+    function presetAsset(type, amount) {
+      document.getElementById('assetType').value = type;
+      document.getElementById('assetValue').value = amount;
+      recalc();
+      scrollToEl('estimator');
+      showToast('Loaded ' + fmtUSD(amount) + ' for ' + type);
+    }
+
+    function useEstimateInContact() {
+      const type = document.getElementById('assetType').value;
+      const loan = document.getElementById('loanOut').textContent;
+      const term = document.getElementById('termOut').textContent;
+      const notes = document.getElementById('notes');
+      notes.value = `Estimate: ${type}, requested ~${loan} for ${term}.`;
+      saveDraft();
+      scrollToEl('contact');
+    }
+
+    function saveDraft() {
+      try {
+        const payload = {
+          assetType: document.getElementById('assetType').value,
+          assetValue: document.getElementById('assetValue').value,
+          ltv: document.getElementById('ltv').value,
+          rate: document.getElementById('rate').value,
+          months: document.getElementById('months').value,
+          fullName: document.getElementById('fullName').value,
+          usPhone: document.getElementById('usPhone').value,
+          topic: document.getElementById('topic').value,
+          notes: document.getElementById('notes').value
+        };
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+      } catch {}
+    }
+
+    function loadDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        ['assetType', 'assetValue', 'ltv', 'rate', 'months', 'fullName', 'usPhone', 'topic', 'notes'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && d[id] !== undefined && d[id] !== '') el.value = d[id];
+        });
+      } catch {}
+    }
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getLocalUsers() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}'); } catch { return {}; }
+    }
+
+    function setLocalUsers(obj) {
+      try { localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(obj)); } catch {}
+    }
+
+    function openAuth(mode = 'login') {
+      setAuthMode(mode);
+      document.getElementById('authModal').classList.add('open');
+      document.getElementById('authModal').setAttribute('aria-hidden', 'false');
+    }
+
+    function closeAuth() {
+      document.getElementById('authModal').classList.remove('open');
+      document.getElementById('authModal').setAttribute('aria-hidden', 'true');
+      document.getElementById('authError').textContent = '';
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      const isReg = authMode === 'register';
+      document.getElementById('tabLogin').classList.toggle('active', !isReg);
+      document.getElementById('tabRegister').classList.toggle('active', isReg);
+      document.getElementById('authHeading').textContent = isReg ? 'Create account' : 'Sign in';
+      document.getElementById('authSubmit').textContent = isReg ? 'Create account' : 'Sign in';
+      document.getElementById('confirmWrap').style.display = isReg ? 'flex' : 'none';
+      document.getElementById('authConfirm').required = isReg;
+      document.getElementById('authError').textContent = '';
+    }
+
+    function updateAccountBtn() {
+      const btn = document.getElementById('accountBtn');
+      if (currentUser) {
+        btn.textContent = currentUser.email;
+        btn.onclick = openAccount;
+      } else {
+        btn.textContent = 'Sign in / Sign up';
+        btn.onclick = () => openAuth('login');
+      }
+    }
+
+    async function initSession() {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.user) {
+            currentUser = data.user;
+            updateAccountBtn();
+            return;
+          }
+        }
+      } catch {}
+
+      try {
+        const localSess = JSON.parse(localStorage.getItem(LOCAL_SESSION_KEY) || 'null');
+        if (localSess && localSess.email) currentUser = localSess;
+      } catch {}
+      updateAccountBtn();
+    }
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('authError');
+      const btn = document.getElementById('authSubmit');
+      errEl.textContent = '';
+
+      const email = String(document.getElementById('authEmail').value || '').trim().toLowerCase();
+      const password = String(document.getElementById('authPassword').value || '');
+      const confirm = String(document.getElementById('authConfirm').value || '');
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errEl.textContent = 'Please enter a valid email address.';
+        return;
+      }
+      if (password.length < 8) {
+        errEl.textContent = 'Password must be at least 8 characters.';
+        return;
+      }
+      if (authMode === 'register' && password !== confirm) {
+        errEl.textContent = 'Passwords do not match.';
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const endpoint = '/api/auth/' + (authMode === 'register' ? 'register' : 'login');
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.user) {
+          currentUser = data.user;
+          try { localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(currentUser)); } catch {}
+          updateAccountBtn();
+          closeAuth();
+          showToast(authMode === 'register' ? 'Account created and signed in.' : 'Signed in.');
+          return;
+        }
+
+        // Local browser fallback if D1 is not bound yet (e.g. 503)
+        if (res.status === 503 || res.status === 404) {
+          const users = getLocalUsers();
+          const passHash = await sha256Hex(password);
+          if (authMode === 'register') {
+            if (users[email]) {
+              errEl.textContent = 'This email is already registered.';
+              return;
+            }
+            users[email] = { id: 'local-' + email, email, passHash };
+            setLocalUsers(users);
+            currentUser = { id: users[email].id, email };
+            try { localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(currentUser)); } catch {}
+            updateAccountBtn();
+            closeAuth();
+            showToast('Account created (local mode). Connect D1 for cloud storage.');
+            return;
+          } else {
+            const found = users[email];
+            if (!found || found.passHash !== passHash) {
+              errEl.textContent = 'Invalid email or password.';
+              return;
+            }
+            currentUser = { id: found.id, email };
+            try { localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(currentUser)); } catch {}
+            updateAccountBtn();
+            closeAuth();
+            showToast('Signed in (local mode).');
+            return;
+          }
+        }
+
+        errEl.textContent = data.error || 'Authentication failed.';
+      } catch {
+        errEl.textContent = 'Network error. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    async function openAccount() {
+      if (!currentUser) return openAuth('login');
+      document.getElementById('accountEmailLabel').textContent = currentUser.email;
+      document.getElementById('accountModal').classList.add('open');
+      document.getElementById('accountModal').setAttribute('aria-hidden', 'false');
+      await renderSavedEstimates();
+    }
+
+    function closeAccount() {
+      document.getElementById('accountModal').classList.remove('open');
+      document.getElementById('accountModal').setAttribute('aria-hidden', 'true');
+    }
+
+    async function signOut() {
+      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
+      currentUser = null;
+      try { localStorage.removeItem(LOCAL_SESSION_KEY); } catch {}
+      updateAccountBtn();
+      closeAccount();
+      showToast('Signed out.');
+    }
+
+    async function saveCurrentCalc() {
+      if (!currentUser) {
+        openAuth('login');
+        showToast('Sign in first to save estimates.');
+        return;
+      }
+      const payload = {
+        assetType: document.getElementById('assetType').value,
+        assetValue: Number(document.getElementById('assetValue').value) || 0,
+        currency: 'USD',
+        ltv: Number(document.getElementById('ltv').value) || 0,
+        monthlyRate: Number(document.getElementById('rate').value) || 0,
+        months: Number(document.getElementById('months').value) || 12,
+        principalText: document.getElementById('loanOut').textContent,
+        totalText: document.getElementById('totOut').textContent
+      };
+
+      try {
+        const res = await fetch('/api/calculations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          showToast('Estimate saved to account.');
+          if (document.getElementById('accountModal').classList.contains('open')) {
+            await renderSavedEstimates();
+          }
+          return;
+        }
+      } catch {}
+
+      try {
+        const all = JSON.parse(localStorage.getItem(LOCAL_CALCS_KEY) || '{}');
+        const list = all[currentUser.email] || [];
+        list.unshift({ ...payload, created_at: Date.now() });
+        all[currentUser.email] = list.slice(0, 30);
+        localStorage.setItem(LOCAL_CALCS_KEY, JSON.stringify(all));
+        showToast('Estimate saved locally.');
+        if (document.getElementById('accountModal').classList.contains('open')) {
+          await renderSavedEstimates();
+        }
+      } catch {
+        showToast('Could not save estimate.');
+      }
+    }
+
+    async function renderSavedEstimates() {
+      const box = document.getElementById('savedList');
+      box.textContent = 'Loading...';
+      let items = [];
+      try {
+        const res = await fetch('/api/calculations', { credentials: 'same-origin' });
+        if (res.ok) {
+          const data = await res.json();
+          items = data.calculations || [];
+        }
+      } catch {}
+
+      if (!items.length && currentUser) {
+        try {
+          const all = JSON.parse(localStorage.getItem(LOCAL_CALCS_KEY) || '{}');
+          items = (all[currentUser.email] || []).map((x) => ({
+            asset_type: x.assetType,
+            asset_value: x.assetValue,
+            currency: 'USD',
+            principal_text: x.principalText,
+            total_text: x.totalText
+          }));
+        } catch {}
+      }
+
+      box.innerHTML = '';
+      if (!items.length) {
+        box.textContent = 'No saved estimates yet.';
+        return;
+      }
+      items.forEach((row) => {
+        const div = document.createElement('div');
+        div.className = 'saved-item';
+        div.innerHTML = `<strong>${row.asset_type}</strong> · Asset: ${fmtUSD(row.asset_value)}<br><span>Funding: ${row.principal_text} · Total: ${row.total_text}</span>`;
+        box.appendChild(div);
+      });
+    }
+
+    document.getElementById('usPhone').addEventListener('input', (e) => {
+      e.target.value = formatUSPhone(e.target.value);
+      saveDraft();
+    });
+
+    ['fullName', 'topic', 'notes'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', saveDraft);
+      document.getElementById(id).addEventListener('change', saveDraft);
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('contactSubmit');
+      const name = document.getElementById('fullName').value.trim();
+      const phone = document.getElementById('usPhone').value.trim();
+      const interest = document.getElementById('topic').value;
+      const message = document.getElementById('notes').value.trim();
+
+      if (phone.replace(/\D/g, '').length < 10) {
+        showToast('Please enter a 10-digit US phone number.');
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, interest, message, language: 'en' })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showToast('Request submitted.');
+          e.target.reset();
+          saveDraft();
+          return;
+        }
+        showToast(data.error || 'Could not submit request.');
+      } catch {
+        showToast('Network error. Please try again.');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAuth();
+        closeAccount();
+        closeMenu();
+      }
+    });
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    loadDraft();
+    recalc();
+    initSession();
+  </script>
+</body>
+</html>
